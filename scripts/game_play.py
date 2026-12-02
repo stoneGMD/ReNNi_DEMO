@@ -2,32 +2,33 @@ from config import pygame, os, sys, time
 import config, mechanics
 from config import screen, surface, font, assets_dir, clock
 
-current_save_index = config.upd.save.read(config.save_index_path, int)
-music_on, sounds_on = (
-    value.strip().lower() == "true"
-    for value in config.upd.save.read(config.settings_toggle_path, str).split(",")
-)
-
-def save_settings():
-    config.upd.save.write(
-        str(music_on) + ", " + str(sounds_on),
-        config.settings_toggle_path,
-        str,
-    )
-
-key_down = (pygame.K_DOWN, pygame.K_s)
-key_up = (pygame.K_UP, pygame.K_w)
-key_enter = (pygame.K_RETURN, pygame.K_SPACE)
 def btn_border_test(indx):
-    if indx < 0:
-        indx = 2
-    elif indx > 2:
-        indx = 0
+        if indx < 0:
+            indx = 2
+        elif indx > 2:
+            indx = 0
 
-pygame.init()
+def save_settings(music, sounds):
+    config.upd.save.write(
+        str(music) + ", " + str(sounds),
+        config.settings_toggle_path,
+        str,)
 
 def game_run():
-    global music_on, sounds_on
+    current_save_index = config.upd.save.read(config.save_index_path, int)
+    music_on, sounds_on = (
+        value.strip().lower() == "true"
+        for value in config.upd.save.read(config.settings_toggle_path, str).split(",")
+    )
+
+    key_down = (pygame.K_DOWN, pygame.K_s)
+    key_up = (pygame.K_UP, pygame.K_w)
+    key_enter = (pygame.K_RETURN, pygame.K_SPACE)
+
+
+
+    pygame.init()
+
     start = pygame.time.get_ticks()
     state = "menu"
     gameplay = "prologue"
@@ -59,7 +60,7 @@ def game_run():
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                save_settings()
+                save_settings(music_on, sounds_on)
                 config.upd.quitin(current_save_index)
 
             if event.type == pygame.KEYDOWN:
@@ -74,16 +75,14 @@ def game_run():
                     elif state == "settings":
                         if btn_index == 0:
                             sounds_on = not sounds_on
-                            save_settings()
+                            save_settings(music_on, sounds_on)
                             sounds_text = font.render(
-                                "sounds: " + str(sounds_on), True, (255, 255, 255)
-                            )
+                                "sounds: " + str(sounds_on), True, (255, 255, 255))
                         elif btn_index == 1:
                             music_on = not music_on
-                            save_settings()
+                            save_settings(music_on, sounds_on)
                             music_text = font.render(
-                                "music: " + str(music_on), True, (255, 255, 255)
-                            )
+                                "music: " + str(music_on), True, (255, 255, 255))
                         elif btn_index == 2:
                             state = "menu"
 
@@ -126,4 +125,5 @@ def game_run():
         pygame.display.flip()
         clock.tick(60)
 
-game_run()
+if __name__ == "__main__":
+    game_run()
