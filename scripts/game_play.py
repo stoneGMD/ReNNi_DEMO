@@ -1,66 +1,129 @@
-import sys
-import time
+from config import pygame, os, sys, time
+import config, mechanics
+from config import screen, surface, font, assets_dir, clock
 
-import config
-import pygame
+current_save_index = config.upd.save.read(config.save_index_path, int)
+music_on, sounds_on = (
+    value.strip().lower() == "true"
+    for value in config.upd.save.read(config.settings_toggle_path, str).split(",")
+)
+
+def save_settings():
+    config.upd.save.write(
+        str(music_on) + ", " + str(sounds_on),
+        config.settings_toggle_path,
+        str,
+    )
+
+key_down = (pygame.K_DOWN, pygame.K_s)
+key_up = (pygame.K_UP, pygame.K_w)
+key_enter = (pygame.K_RETURN, pygame.K_SPACE)
+def btn_border_test(indx):
+    if indx < 0:
+        indx = 2
+    elif indx > 2:
+        indx = 0
 
 pygame.init()
 
-start_time = 0
-start_time = time.time()
-pygame_start_time = pygame.time.get_ticks()
-walk_allow = False
-state = "intro"
-# all state: intro, menu, settings, gameplay
-# if state == gameplay:
-# NOW VARIABLE "STATE" IS "GAMEPLAY"!
-# if gameplay == prologue:...
-# if gameplay ==...
+def game_run():
+    global music_on, sounds_on
+    start = pygame.time.get_ticks()
+    state = "menu"
+    gameplay = "prologue"
 
+    y_exit, y_sett, y_play = 0, 0, 0
+    end_y_exit, end_y_sett, end_y_play = 300, 250, 200
 
-def keydown(keyb, state):
-    if state == "menu":
-        current_button_index = 0
-        if keyb == "w":
-            current_button_index -= 1
-            return current_button_index
-        elif keyb == "s":
-            current_button_index += 1
-            return current_button_index
-        if current_button_index < 0:
-            current_button_index = 3
-        elif current_button_index > 3:
-            current_button_index = 0
+    menubg_path = os.path.join(
+    assets_dir, "image", "scene", "new_bg.png")
+    menu_bg = config.upd.ini.bg(menubg_path, True, 1024, 1024)
+    btn_index = 0
+    btn_alpha = 0
+    
+    exit_text = font.render("Exit", True, (255, 255, 255))
+    sett_text = font.render("Settings", True, (255, 255, 255))
+    play_text = font.render("Play", True, (255, 255, 255))
+    music_text = font.render("music: " + str(music_on), True, (255, 255, 255))
+    sounds_text = font.render("sounds: " + str(sounds_on), True, (255, 255, 255))
+        
+    current_btn = font.render(">", False, (255, 255, 255))
+    current_btn.set_alpha(0)
 
+    while True: 
+        now_time = pygame.time.get_ticks() - start
+        surface.fill((0, 0, 0))
+        
+        if btn_alpha != 255: btn_alpha = btn_alpha + 5
+        current_btn.set_alpha(btn_alpha)
 
-def game():
-    if state == "intro":
-        state = "menu"
-    if state == "menu":
-        surface.blit()
-
-def RUN():
-    while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w or pygame.K_UP:
-                    keydown("w", state)
+                save_settings()
+                config.upd.quitin(current_save_index)
 
-                elif event.key == pygame.K_s or pygame.K_DOWN:
-                    keydown("s", state)
+            if event.type == pygame.KEYDOWN:
+                if event.key in key_enter:
+                    if state == "menu":
+                        if btn_index == 0:
+                            state = "gameplay"
+                        elif btn_index == 1:
+                            state = "settings"
+                        elif btn_index == 2:
+                            config.upd.quitin(current_save_index)
+                    elif state == "settings":
+                        if btn_index == 0:
+                            sounds_on = not sounds_on
+                            save_settings()
+                            sounds_text = font.render(
+                                "sounds: " + str(sounds_on), True, (255, 255, 255)
+                            )
+                        elif btn_index == 1:
+                            music_on = not music_on
+                            save_settings()
+                            music_text = font.render(
+                                "music: " + str(music_on), True, (255, 255, 255)
+                            )
+                        elif btn_index == 2:
+                            state = "menu"
 
-                elif event.key == pygame.K_a or pygame.K_LEFT:
-                    keydown("a", state)
+                if event.key == pygame.K_ESCAPE:
+                    if state == "settings":
+                        btn_index = 0
+                        state = "menu"
+                    elif state == "gameplay":
+                        pass
+                    elif state == "menu":
+                        config.upd.quitin(current_save_index)
 
-                elif event.key == pygame.K_d or pygame.K_RIGHT:
-                    keydown("d", state)
-                else:
-                    pass
+                if state != gameplay:
+                    if event.key in key_down:
+                        if btn_index < 2: btn_index += 1
+                    if event.key in key_up:
+                        if btn_index > 0: btn_index -= 1
+                    btn_border_test(btn_index)
+
+        if state == "menu":
+            y_exit = mechanics.animate(y_exit, end_y_exit)
+            y_sett = mechanics.animate(y_sett, end_y_sett)
+            y_play = mechanics.animate(y_play, end_y_play)
+            y_btn = 200 + (btn_index * 50)
+            surface.blit(menu_bg, (0, 0))
+            surface.blit(exit_text, (100, y_exit))
+            surface.blit(sett_text, (100, y_sett))
+            surface.blit(play_text, (100, y_play))
+            surface.blit(current_btn, (80, y_btn))
+
+        elif state == "settings":
+            y_btn = 200 + (btn_index * 50)
+            surface.blit(menu_bg, (0, 0))
+            surface.blit(exit_text, (100, 300))
+            surface.blit(music_text, (100, 250))
+            surface.blit(sounds_text, (100, 200))
+            surface.blit(current_btn, (80, y_btn))
+
+        screen.blit(surface, (0, 0))
         pygame.display.flip()
-        config.clock.tick(60)
+        clock.tick(60)
 
-
-RUN()
+game_run()

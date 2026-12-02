@@ -1,53 +1,80 @@
-import os
-import sys
 import time
+import sys
+import os
+
+import json
 
 import pygame
 
-from save_file import write, read
-
 pygame.init()
 
+start = pygame.time.get_ticks()
 
-class start:
-    def __init__(self):
-        self.start_time = start_time
+WIDTH, HEIGHT = 1024, 1024
 
-    def timer(self):
-        global start_time
-        start_time = 0
-        start_time = time.time()
+save_last_write = 0
+absolute_dir = os.path.dirname(os.path.dirname(__file__)) # dirname - 1 dir up
+save_dir = os.path.join(absolute_dir, "save_data")
+save_index_path = os.path.join(save_dir, "my_save.txt")
+settings_toggle_path = os.path.join(save_dir, "settings.txt")
 
-    def quiting(self, toggle=True):
-        if toggle == True:
-            # save settings
-            # if save_file.index != current_save_file.index:
-            # save_file.write(current_index = save_file.index)
+class upd:
+    class save:
+        def write(data, path, data_type):
+            with open(path, "w") as f:
+                if data_type == int:
+                    f.write(str(int(data)))
+                elif data_type == str:
+                    f.write(str(data))
+                elif data_type == list:
+                    json.dump(data, f)
+                elif data_type == dict:
+                    json.dump(data, f)
+        def read(path, data_type):
+            with open(path, "r") as f:
+                if data_type == int:
+                    return int(f.read())
+                elif data_type == str:
+                    return f.read()
+                elif data_type == list:
+                    return json.load(f)
+                elif data_type == dict:
+                    return json.load(f) 
 
-            pygame.quit()
-            sys.exit()
+        def last_wrte(hm_sec):
+            return pygame.time.get_ticks() / 1000 >= hm_sec
 
-    class font:
-        def __init__(self, font_size, font_path):
-            self.font_size = font_size
-            self.font_path = font_path
-
-        def font_update(self, font_size, font_path):
-            font = pygame.font.Font(self.font_path, self.font_size)
+    class ini:
+        def Ffont(font_size, font_path=None):
+            if font_path==None:
+                font_path=os.path.join(assets_dir, "font", "Comic Sans MS Pixel.ttf")
+            font = pygame.font.Font(font_path, font_size)
             return font
 
+        def bg(bg_path, scale, x, y):
+            orig_bg = pygame.image.load(bg_path)
+            if scale == True:
+                now_bg = pygame.transform.scale(orig_bg, (x, y))
+            else:
+                now_bg = orig_bg
+            return now_bg
 
-current_dir = os.path.dirname(os.path.dirname(__file__))
-assets_dir = os.path.join(current_dir, "assets")
-font_path = os.path.join(assets_dir, "font", "Comic Sans MS Pixel.ttf")
-font_size, font_outline_size = 36, 38
-font = pygame.font.Font(font_path, font_size)
-outline_font = pygame.font.Font(font_path, font_outline_size)
-screen = pygame.display.set_mode((1024, 1024))
-surface = pygame.surface(screen.get_size())
+        def fast_blur(image, factor=0.05):
+            w, h = surface.get_size()
+            small = pygame.transform.smoothscale(image, (int(w * factor), int(h * factor)))
+            return pygame.transform.smoothscale(small, (w, h))
 
-pygame.display.set_caption("RE:NNI")
-icon_path = os.path.join(assets_dir, "image", "another", "icon.png")
-icon = pygame.image.load(icon_path)
-pygame.display.set_icon(icon)
+
+    def quitin(save_index):
+        upd.save.write(save_index, save_index_path, int)
+        pygame.quit()
+        sys.exit()
+
+saving = upd.save
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+surface = pygame.Surface((1024, 1024), pygame.SRCALPHA) 
 clock = pygame.time.Clock()
+current_dir = os.path.join(__file__) 
+absolute_dir = os.path.dirname(os.path.dirname(current_dir)) # dirname - 1 dir up 
+assets_dir = os.path.join(absolute_dir, "assets")
+font = upd.ini.Ffont(48)

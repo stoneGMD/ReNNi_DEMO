@@ -1,0 +1,16 @@
+main:
+    state:
+        # all state: intro, menu, settings, gameplay
+        # if state == gameplay:
+        # NOW VARIABLE "STATE" IS "GAMEPLAY"!
+        # if gameplay == prologue:...
+        # if gameplay ==...
+    while:
+        keybind:
+            keydown:
+                # if event.type == pygame.KEYDOWN:
+                    # if event.key  ==  pygame.K_"some_key":
+                        # do_some_action()
+config:
+    arguments pyg.SRCALPHA in surface means that current surface enable alpha chanel
+    

@@ -1,0 +1,6 @@
+C:/Users/Р РµР±РµРЅРѕРє/Desktop/krita-x64-6.0.4/bin/ffmpeg.exe -hide_banner -y -y -r 20 -start_number 0 -start_number_range 1 -i V:/Renni/assets/image/made-in sprite/animate/menu_transfom/РєР°РґСЂ%04d.png -c:v libopenh264 -b:v 5000k V:/Renni/assets/animate/meun_transform.mp4
+=====================================================
+[image2 @ 0000012ce6c38600] Could find no file with path 'V:/Renni/assets/image/made-in sprite/animate/menu_transfom/кадр%04d.png' and index in the range 0-0
+[in#0 @ 0000012ce6c26680] Error opening input: No such file or directory
+Error opening input file V:/Renni/assets/image/made-in sprite/animate/menu_transfom/кадр%04d.png.
+Error opening input files: No such file or directory
