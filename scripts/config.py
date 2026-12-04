@@ -6,6 +6,9 @@ import json
 
 import pygame
 
+import pyvidplayer2
+from pyvidplayer2 import Video
+
 pygame.init()
 
 start = pygame.time.get_ticks()
@@ -41,6 +44,8 @@ class upd:
                 elif data_type == dict:
                     return json.load(f) 
 
+
+
         def last_wrte(hm_sec):
             return pygame.time.get_ticks() / 1000 >= hm_sec
 
@@ -63,7 +68,6 @@ class upd:
             w, h = surface.get_size()
             small = pygame.transform.smoothscale(image, (int(w * factor), int(h * factor)))
             return pygame.transform.smoothscale(small, (w, h))
-
 
     def quitin(save_index):
         upd.save.write(save_index, save_index_path, int)

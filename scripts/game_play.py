@@ -1,31 +1,38 @@
-from config import pygame, os, sys, time
+from config import pygame, os, sys, time, Video
 import config, mechanics
 from config import screen, surface, font, assets_dir, clock
 
 def btn_border_test(indx):
-        if indx < 0:
-            indx = 2
-        elif indx > 2:
-            indx = 0
+    if indx < 0:
+        indx = 2
+    elif indx > 2:
+        indx = 0
+
+def animate(video_path, x=1024, y=1024, speed=1.0):
+    video = Video(video_path, no_audio=True, speed=speed)
+    video.resize((x, y))
+    return video
 
 def save_settings(music, sounds):
     config.upd.save.write(
         str(music) + ", " + str(sounds),
-        config.settings_toggle_path,
-        str,)
+        config.settings_toggle_path, str,)
+
 
 def game_run():
     current_save_index = config.upd.save.read(config.save_index_path, int)
     music_on, sounds_on = (
         value.strip().lower() == "true"
-        for value in config.upd.save.read(config.settings_toggle_path, str).split(",")
-    )
+        for value in config.upd.save.read(config.settings_toggle_path, str).split(","))
+    
+    icn_path = os.path.join(assets_dir, "image", "another", "icon.png")
+    icon = pygame.image.load(icn_path)
+    pygame.display.set_icon(icon)
+    pygame.display.set_caption("RE:NNI - DEMO")
 
     key_down = (pygame.K_DOWN, pygame.K_s)
     key_up = (pygame.K_UP, pygame.K_w)
     key_enter = (pygame.K_RETURN, pygame.K_SPACE)
-
-
 
     pygame.init()
 
@@ -39,6 +46,8 @@ def game_run():
     menubg_path = os.path.join(
     assets_dir, "image", "scene", "new_bg.png")
     menu_bg = config.upd.ini.bg(menubg_path, True, 1024, 1024)
+    milk_video_path = os.path.join(assets_dir, "animate", "milk.mp4")
+    milk_video = animate(milk_video_path, speed=0.7)
     btn_index = 0
     btn_alpha = 0
     
@@ -47,6 +56,7 @@ def game_run():
     play_text = font.render("Play", True, (255, 255, 255))
     music_text = font.render("music: " + str(music_on), True, (255, 255, 255))
     sounds_text = font.render("sounds: " + str(sounds_on), True, (255, 255, 255))
+    esc_text = font.render("нажмите Esc чтобы выйти.", True, (255, 255, 255))
         
     current_btn = font.render(">", False, (255, 255, 255))
     current_btn.set_alpha(0)
@@ -67,7 +77,7 @@ def game_run():
                 if event.key in key_enter:
                     if state == "menu":
                         if btn_index == 0:
-                            state = "gameplay"
+                            state = gameplay
                         elif btn_index == 1:
                             state = "settings"
                         elif btn_index == 2:
@@ -90,8 +100,8 @@ def game_run():
                     if state == "settings":
                         btn_index = 0
                         state = "menu"
-                    elif state == "gameplay":
-                        pass
+                    elif state == gameplay:
+                        event.type = pygame.QUIT
                     elif state == "menu":
                         config.upd.quitin(current_save_index)
 
@@ -120,7 +130,16 @@ def game_run():
             surface.blit(music_text, (100, 250))
             surface.blit(sounds_text, (100, 200))
             surface.blit(current_btn, (80, y_btn))
+        if state == gameplay:
+            if gameplay == "prologue":
+                milk_video.draw(surface, (0, 0))
+                video_time = pygame.time.get_ticks()
+                if video_time >=5000:
+                    milk_video.close()
+                    surface.blit(esc_text, (250, 200))
 
+
+        
         screen.blit(surface, (0, 0))
         pygame.display.flip()
         clock.tick(60)
