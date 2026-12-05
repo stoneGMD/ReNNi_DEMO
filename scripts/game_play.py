@@ -2,7 +2,7 @@ import config, mechanics
 
 from mechanics import animate, waitin, btn_border_test, animation, save_settings
 
-from config import pygame, os, sys, time, Video, upd, add_hotkey
+from config import pygame, os, sys, time, Video, upd, add_hotkey, wait
 from config import screen, surface, font, assets_dir, clock
 
 def game_run():
@@ -62,35 +62,40 @@ def game_run():
             if event.type == pygame.KEYDOWN:
                 if event.key in key_enter:
                     if state == "menu":
-                        if btn_index == 0:
-                            state = gameplay
-                        elif btn_index == 1:
-                            state = "settings"
-                        elif btn_index == 2:
-                            config.upd.quitin(current_save_index)
+                        if btn_index == 0: state = gameplay
+                        elif btn_index == 1: state = "settings"
+                        elif btn_index == 2: config.upd.quit()
+
                     elif state == "settings":
                         if btn_index == 0:
                             sounds_on = not sounds_on
                             save_settings(music_on, sounds_on)
                             sounds_text = font.render(
-                                "sounds: " + str(sounds_on), True, (255, 255, 255))
+                            f"sounds: {sounds_on}", True, (255, 255, 255))
                         elif btn_index == 1:
                             music_on = not music_on
                             save_settings(music_on, sounds_on)
                             music_text = font.render(
-                                "music: " + str(music_on), True, (255, 255, 255))
+                            f"music: {music_on}", True, (255, 255, 255))
                         elif btn_index == 2:
                             state = "menu"
-                    elif state == gameplay: config.upd.quitin(current_save_index)
+                        
+                elif state == "gameplay":
+                    config.upd.quuit()
 
                 if event.key == pygame.K_ESCAPE:
-                    if state == "settings":
-                        btn_index = 0
+                    if state == gameplay:
+                        state = "settings"
+                        config.gameplay_play = True
+
+                    elif state == "settings":
                         state = "menu"
-                    elif state == gameplay:
-                        upd.quuit()
+                        if config.gameplay_play == True:
+                            state = gameplay
+
                     elif state == "menu":
-                        config.upd.quitin(current_save_index)
+                        config.upd.quuit()
+                                
 
                 if state != gameplay:
                     if event.key in key_down:
@@ -118,6 +123,7 @@ def game_run():
             surface.blit(sounds_text, (100, 200))
             surface.blit(current_btn, (80, y_btn))
         if state == gameplay:
+            config.gameplay_play = True
             if gameplay == "prologue":
                 milk_video.draw(surface, (0, 0))
                 video_time = pygame.time.get_ticks()

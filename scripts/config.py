@@ -8,6 +8,7 @@ import pygame
 
 from pyvidplayer2 import Video
 from keyboard import add_hotkey
+from keyboard import wait
 
 import mechanics
 
@@ -15,6 +16,7 @@ pygame.init()
 
 WIDTH, HEIGHT = 1024, 1024
 save_last_write = 0
+gameplay_play = False
 start = pygame.time.get_ticks()
 absolute_dir = os.path.dirname(os.path.dirname(__file__)) # dirname - 1 dir up
 save_dir = os.path.join(absolute_dir, "save_data")
