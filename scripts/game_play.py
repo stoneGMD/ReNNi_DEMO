@@ -1,23 +1,9 @@
-from config import pygame, os, sys, time, Video
 import config, mechanics
+
+from mechanics import animate, waitin, btn_border_test, animation, save_settings
+
+from config import pygame, os, sys, time, Video, upd, add_hotkey
 from config import screen, surface, font, assets_dir, clock
-
-def btn_border_test(indx):
-    if indx < 0:
-        indx = 2
-    elif indx > 2:
-        indx = 0
-
-def animate(video_path, x=1024, y=1024, speed=1.0):
-    video = Video(video_path, no_audio=True, speed=speed)
-    video.resize((x, y))
-    return video
-
-def save_settings(music, sounds):
-    config.upd.save.write(
-        str(music) + ", " + str(sounds),
-        config.settings_toggle_path, str,)
-
 
 def game_run():
     current_save_index = config.upd.save.read(config.save_index_path, int)
@@ -47,7 +33,7 @@ def game_run():
     assets_dir, "image", "scene", "new_bg.png")
     menu_bg = config.upd.ini.bg(menubg_path, True, 1024, 1024)
     milk_video_path = os.path.join(assets_dir, "animate", "milk.mp4")
-    milk_video = animate(milk_video_path, speed=0.7)
+    milk_video = animation(milk_video_path, speed=0.7)
     btn_index = 0
     btn_alpha = 0
     
@@ -95,13 +81,14 @@ def game_run():
                                 "music: " + str(music_on), True, (255, 255, 255))
                         elif btn_index == 2:
                             state = "menu"
+                    elif state == gameplay: config.upd.quitin(current_save_index)
 
                 if event.key == pygame.K_ESCAPE:
                     if state == "settings":
                         btn_index = 0
                         state = "menu"
                     elif state == gameplay:
-                        event.type = pygame.QUIT
+                        upd.quuit()
                     elif state == "menu":
                         config.upd.quitin(current_save_index)
 
@@ -134,12 +121,11 @@ def game_run():
             if gameplay == "prologue":
                 milk_video.draw(surface, (0, 0))
                 video_time = pygame.time.get_ticks()
-                if video_time >=5000:
+                print(video_time)
+                if video_time >=5500:
                     milk_video.close()
                     surface.blit(esc_text, (250, 200))
 
-
-        
         screen.blit(surface, (0, 0))
         pygame.display.flip()
         clock.tick(60)

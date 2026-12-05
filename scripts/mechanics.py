@@ -27,3 +27,19 @@ def waitin(end):
     start = pygame.time.get_ticks() / 1000
     while start != end: None
     return True
+
+def btn_border_test(indx):
+    if indx < 0:
+        indx = 2
+    elif indx > 2:
+        indx = 0
+
+def animation(video_path, x=1024, y=1024, speed=1.0):
+    video = config.Video(video_path, no_audio=True, speed=speed)
+    video.resize((x, y))
+    return video
+
+def save_settings(music, sounds):
+    config.upd.save.write(
+        str(music) + ", " + str(sounds),
+        config.settings_toggle_path, str,)
